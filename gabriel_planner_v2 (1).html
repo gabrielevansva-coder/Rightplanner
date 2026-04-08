@@ -1,0 +1,1313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gabriel's Grimoire ⚡</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700;900&family=Cinzel:wght@400;600;700&family=IM+Fell+English:ital@0;1&display=swap" rel="stylesheet">
+<style>
+:root {
+  --parchment: #f7ead5;
+  --parchment-mid: #edd9a3;
+  --parchment-deep: #c9a84c;
+  --ink: #1a0f00;
+  --ink-mid: #3d2b1f;
+  --gold: #c9a84c;
+  --gold-bright: #f0c84a;
+  --gold-dark: #7a5c10;
+  --dark-bg: #0e0c08;
+  --dark-card: #1a160f;
+  --dark-border: #3a2e18;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+
+body {
+  background: var(--dark-bg);
+  font-family: 'IM Fell English', serif;
+  color: var(--parchment);
+  min-height: 100vh;
+}
+
+/* ── LAYOUT ── */
+.app { display:flex; flex-direction:column; height:100vh; overflow:hidden; }
+
+/* ── HEADER ── */
+.app-header {
+  background: linear-gradient(180deg, #0a0800 0%, #1a140a 100%);
+  border-bottom: 2px solid var(--gold-dark);
+  padding: 10px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-shrink: 0;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.app-title {
+  font-family: 'Cinzel Decorative', serif;
+  color: var(--gold-bright);
+  font-size: clamp(1rem, 2.5vw, 1.5rem);
+  text-shadow: 0 0 20px rgba(240,200,74,0.4);
+  white-space: nowrap;
+}
+.header-tabs {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+.htab {
+  font-family: 'Cinzel', serif;
+  font-size: 0.7rem;
+  letter-spacing: 1px;
+  padding: 6px 14px;
+  border: 1px solid var(--gold-dark);
+  background: transparent;
+  color: var(--parchment-mid);
+  cursor: pointer;
+  transition: all 0.2s;
+  border-radius: 2px;
+  white-space: nowrap;
+}
+.htab:hover { background: rgba(201,168,76,0.15); color: var(--gold-bright); }
+.htab.active { background: var(--gold); color: var(--ink); border-color: var(--gold-bright); font-weight:700; }
+
+/* ── MAIN AREA ── */
+.main-area {
+  display: flex;
+  flex: 1;
+  overflow: hidden;
+}
+
+/* ── STICKER SIDEBAR ── */
+.sticker-sidebar {
+  width: 220px;
+  min-width: 220px;
+  background: var(--dark-card);
+  border-right: 1px solid var(--dark-border);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  transition: width 0.3s;
+}
+.sticker-sidebar.collapsed { width: 0; min-width: 0; }
+
+.sidebar-header {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--dark-border);
+  font-family: 'Cinzel', serif;
+  font-size: 0.65rem;
+  font-weight: 700;
+  color: var(--gold);
+  letter-spacing: 1.5px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.sidebar-scroll { overflow-y: auto; flex: 1; padding: 8px; }
+.sidebar-scroll::-webkit-scrollbar { width: 4px; }
+.sidebar-scroll::-webkit-scrollbar-track { background: transparent; }
+.sidebar-scroll::-webkit-scrollbar-thumb { background: var(--gold-dark); border-radius: 2px; }
+
+.sticker-group-label {
+  font-family: 'Cinzel', serif;
+  font-size: 0.58rem;
+  letter-spacing: 1.5px;
+  color: var(--gold-dark);
+  text-transform: uppercase;
+  padding: 8px 4px 4px;
+}
+
+.sticker-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 10px;
+  border-radius: 3px;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: all 0.15s;
+  margin-bottom: 3px;
+  font-family: 'Cinzel', serif;
+  font-size: 0.65rem;
+  font-weight: 600;
+  letter-spacing: 0.3px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.sticker-item:hover { transform: translateX(2px); opacity: 0.85; }
+.sticker-item.selected {
+  outline: 2px solid var(--gold-bright);
+  outline-offset: 1px;
+  transform: scale(1.02);
+}
+
+.sticker-dot { width:10px; height:10px; border-radius:50%; flex-shrink:0; }
+
+/* ── CUSTOM STICKER BUILDER ── */
+.custom-builder {
+  border-top: 1px solid var(--dark-border);
+  padding: 10px;
+}
+.custom-builder-title {
+  font-family: 'Cinzel', serif;
+  font-size: 0.6rem;
+  color: var(--gold);
+  letter-spacing: 1px;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+.builder-row {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 6px;
+  align-items: center;
+}
+.builder-row label {
+  font-family: 'Cinzel', serif;
+  font-size: 0.58rem;
+  color: var(--parchment-mid);
+  min-width: 32px;
+}
+.builder-input {
+  flex: 1;
+  background: rgba(255,255,255,0.07);
+  border: 1px solid var(--dark-border);
+  color: var(--parchment);
+  font-family: 'Cinzel', serif;
+  font-size: 0.6rem;
+  padding: 4px 7px;
+  border-radius: 2px;
+  min-width: 0;
+}
+.builder-input:focus { outline: 1px solid var(--gold-dark); }
+
+.emoji-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-bottom: 6px;
+}
+.emoji-btn {
+  background: rgba(255,255,255,0.06);
+  border: 1px solid var(--dark-border);
+  border-radius: 2px;
+  padding: 3px 5px;
+  font-size: 0.75rem;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.emoji-btn:hover { background: rgba(201,168,76,0.2); }
+.emoji-btn.picked { background: rgba(201,168,76,0.4); border-color: var(--gold); }
+
+.color-swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-bottom: 8px;
+}
+.swatch {
+  width: 20px; height: 20px;
+  border-radius: 50%;
+  cursor: pointer;
+  border: 2px solid transparent;
+  transition: transform 0.15s;
+}
+.swatch:hover { transform: scale(1.2); }
+.swatch.picked { border-color: white; transform: scale(1.15); }
+
+.add-sticker-btn {
+  width: 100%;
+  font-family: 'Cinzel', serif;
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 1px;
+  padding: 7px;
+  background: var(--gold-dark);
+  color: var(--parchment);
+  border: 1px solid var(--gold);
+  border-radius: 2px;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+.add-sticker-btn:hover { background: var(--gold); color: var(--ink); }
+
+/* ── CONTENT AREA ── */
+.content-area {
+  flex: 1;
+  overflow: auto;
+  padding: 16px;
+}
+.content-area::-webkit-scrollbar { width: 6px; height: 6px; }
+.content-area::-webkit-scrollbar-track { background: transparent; }
+.content-area::-webkit-scrollbar-thumb { background: var(--gold-dark); border-radius: 3px; }
+
+.panel { display: none; }
+.panel.active { display: block; }
+
+/* ── SELECTED STICKER INDICATOR ── */
+.active-sticker-bar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: rgba(14,12,8,0.95);
+  border: 1px solid var(--gold-dark);
+  border-radius: 3px;
+  padding: 8px 14px;
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  backdrop-filter: blur(4px);
+}
+.active-sticker-bar.hidden { display: none; }
+.active-label {
+  font-family: 'Cinzel', serif;
+  font-size: 0.7rem;
+  color: var(--parchment-mid);
+}
+.active-sticker-preview {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border-radius: 2px;
+  font-family: 'Cinzel', serif;
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+.clear-btn {
+  margin-left: auto;
+  font-family: 'Cinzel', serif;
+  font-size: 0.6rem;
+  padding: 4px 10px;
+  background: rgba(255,255,255,0.06);
+  border: 1px solid var(--dark-border);
+  color: var(--parchment-mid);
+  border-radius: 2px;
+  cursor: pointer;
+}
+.clear-btn:hover { background: rgba(255,0,0,0.15); color: #ff8080; }
+
+/* ── WEEKLY GRID ── */
+.week-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+}
+.ctrl-btn {
+  font-family: 'Cinzel', serif;
+  font-size: 0.65rem;
+  padding: 6px 14px;
+  background: var(--dark-card);
+  border: 1px solid var(--gold-dark);
+  color: var(--gold);
+  cursor: pointer;
+  border-radius: 2px;
+  transition: all 0.2s;
+}
+.ctrl-btn:hover { background: var(--gold-dark); color: var(--parchment); }
+.week-label {
+  font-family: 'Cinzel Decorative', serif;
+  font-size: 0.9rem;
+  color: var(--gold-bright);
+  flex: 1;
+  text-align: center;
+}
+
+.wedmode-toggle {
+  font-family: 'Cinzel', serif;
+  font-size: 0.6rem;
+  padding: 5px 10px;
+  border: 1px solid var(--gold-dark);
+  border-radius: 2px;
+  cursor: pointer;
+  background: rgba(255,255,255,0.05);
+  color: var(--parchment-mid);
+  transition: all 0.2s;
+}
+.wedmode-toggle.school { background: rgba(201,168,76,0.2); color: var(--gold-bright); border-color: var(--gold); }
+
+.grid-wrap { overflow-x: auto; }
+.grid-wrap::-webkit-scrollbar { height: 5px; }
+.grid-wrap::-webkit-scrollbar-thumb { background: var(--gold-dark); border-radius: 3px; }
+
+.week-grid {
+  display: grid;
+  grid-template-columns: 65px repeat(7, minmax(110px, 1fr));
+  border: 1px solid var(--dark-border);
+  border-radius: 3px;
+  overflow: hidden;
+  min-width: 840px;
+  font-size: 0;
+}
+
+.g-corner {
+  background: #0a0800;
+  border-right: 1px solid var(--dark-border);
+  border-bottom: 2px solid var(--gold-dark);
+  display: flex; align-items:center; justify-content:center;
+  font-size: 1rem;
+}
+.g-day-header {
+  background: #0a0800;
+  border-right: 1px solid rgba(201,168,76,0.2);
+  border-bottom: 2px solid var(--gold-dark);
+  padding: 8px 4px;
+  text-align: center;
+  cursor: default;
+}
+.g-day-name {
+  font-family: 'Cinzel', serif;
+  font-size: 0.65rem;
+  font-weight: 700;
+  color: var(--gold);
+  letter-spacing: 1.5px;
+  display: block;
+}
+.g-day-date {
+  font-family: 'Cinzel', serif;
+  font-size: 0.55rem;
+  color: rgba(201,168,76,0.5);
+  display: block;
+  margin-top: 2px;
+}
+.g-day-header.today-col .g-day-name { color: var(--gold-bright); }
+.g-day-header.today-col { background: #1a1200; }
+
+.g-time {
+  background: #100e08;
+  border-right: 2px solid var(--gold-dark);
+  border-bottom: 1px solid rgba(201,168,76,0.1);
+  display: flex; align-items:flex-start; justify-content:flex-end;
+  padding: 2px 5px;
+  font-family: 'Cinzel', serif;
+  font-size: 0.52rem;
+  color: rgba(201,168,76,0.4);
+  line-height: 1;
+  padding-top: 3px;
+}
+.g-time.hour-mark {
+  color: var(--gold);
+  font-size: 0.58rem;
+  border-bottom: 1px solid rgba(201,168,76,0.25);
+}
+
+.g-slot {
+  height: 30px;
+  border-right: 1px solid rgba(201,168,76,0.1);
+  border-bottom: 1px solid rgba(201,168,76,0.07);
+  position: relative;
+  cursor: cell;
+  transition: background 0.1s;
+  overflow: hidden;
+}
+.g-slot.hour-mark { border-bottom: 1px solid rgba(201,168,76,0.2); }
+.g-slot:hover { background: rgba(201,168,76,0.08); }
+.g-slot.has-sticker { cursor: pointer; }
+
+.slot-fill {
+  position: absolute;
+  inset: 1px;
+  border-radius: 2px;
+  display: flex;
+  align-items: center;
+  padding: 0 6px;
+  font-family: 'Cinzel', serif;
+  font-size: 0.52rem;
+  font-weight: 700;
+  letter-spacing: 0.2px;
+  overflow: hidden;
+  white-space: nowrap;
+  border-left-width: 3px;
+  border-left-style: solid;
+}
+.slot-fill.top { border-radius: 2px 2px 0 0; }
+.slot-fill.middle { border-radius: 0; border-top: none; }
+.slot-fill.bottom { border-radius: 0 0 2px 2px; border-top: none; }
+.slot-fill.single { border-radius: 2px; }
+
+/* Right-click remove hint */
+.g-slot.has-sticker:hover::after {
+  content: '×';
+  position: absolute;
+  top: 2px; right: 4px;
+  font-size: 0.7rem;
+  color: rgba(255,80,80,0.7);
+  font-family: monospace;
+}
+
+/* ── SCHEDULE OPTIONS ── */
+.options-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 16px;
+  margin-top: 12px;
+}
+.opt-card {
+  background: var(--dark-card);
+  border: 1px solid var(--dark-border);
+  border-radius: 4px;
+  overflow: hidden;
+}
+.opt-head {
+  background: #0a0800;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--dark-border);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.opt-num {
+  width:28px;height:28px;border-radius:50%;background:var(--gold);
+  color:var(--ink);font-family:'Cinzel Decorative',serif;font-size:0.8rem;
+  display:flex;align-items:center;justify-content:center;font-weight:900;flex-shrink:0;
+}
+.opt-name { font-family:'Cinzel',serif;font-size:0.8rem;color:var(--gold-bright);font-weight:700;letter-spacing:1px; }
+.opt-tag { font-family:'IM Fell English',serif;font-size:0.72rem;color:var(--parchment-mid);font-style:italic; }
+.opt-body { padding:14px 16px; }
+.opt-block {
+  display:flex;gap:8px;align-items:flex-start;margin-bottom:7px;
+}
+.opt-time { font-family:'Cinzel',serif;font-size:0.58rem;color:rgba(201,168,76,0.6);min-width:95px;padding-top:4px;font-weight:600; }
+.opt-badge {
+  padding:3px 10px;border-radius:2px;font-family:'Cinzel',serif;font-size:0.6rem;font-weight:700;flex:1;border-left:3px solid currentColor;
+}
+.opt-note { margin-top:10px;padding-top:8px;border-top:1px solid var(--dark-border);font-family:'IM Fell English',serif;font-size:0.75rem;color:var(--parchment-mid);font-style:italic;line-height:1.5; }
+
+.apply-opt-btn {
+  width:100%;margin-top:12px;font-family:'Cinzel',serif;font-size:0.65rem;font-weight:700;
+  letter-spacing:1px;padding:8px;background:var(--gold-dark);color:var(--parchment);
+  border:1px solid var(--gold);border-radius:2px;cursor:pointer;transition:all 0.2s;
+}
+.apply-opt-btn:hover { background:var(--gold);color:var(--ink); }
+
+/* ── MONTHLY ── */
+.month-controls { display:flex;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap; }
+.month-label { font-family:'Cinzel Decorative',serif;font-size:1rem;color:var(--gold-bright);flex:1;text-align:center; }
+
+.month-grid {
+  display:grid;grid-template-columns:repeat(7,1fr);
+  border:1px solid var(--dark-border);border-radius:3px;overflow:hidden;
+  gap:1px;background:var(--dark-border);
+}
+.m-day-head {
+  background:#0a0800;padding:7px 4px;text-align:center;
+  font-family:'Cinzel',serif;font-size:0.6rem;font-weight:700;color:var(--gold);letter-spacing:1px;
+}
+.m-cell {
+  background:var(--dark-card);min-height:80px;padding:5px;position:relative;
+}
+.m-cell.empty { background: rgba(10,8,0,0.5); }
+.m-cell.today-cell { background: #1a1500; }
+.m-cell.weekend-cell { background: rgba(26,22,15,0.7); }
+.m-num {
+  font-family:'Cinzel',serif;font-size:0.7rem;font-weight:700;color:rgba(201,168,76,0.6);
+  margin-bottom:4px;display:flex;align-items:center;gap:4px;
+}
+.today-pip { width:16px;height:16px;background:var(--gold);border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Cinzel',serif;font-size:0.55rem;color:var(--ink);font-weight:700; }
+.m-event {
+  font-family:'Cinzel',serif;font-size:0.5rem;padding:2px 5px;border-radius:2px;margin-bottom:2px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600;
+  border-left:2px solid currentColor;cursor:pointer;
+}
+.m-note {
+  font-family:'IM Fell English',serif;font-size:0.55rem;color:rgba(201,168,76,0.2);
+  font-style:italic;padding-top:3px;border-top:1px dashed rgba(201,168,76,0.1);margin-top:3px;
+}
+
+/* ── SECTION TITLES ── */
+.section-title {
+  font-family:'Cinzel',serif;font-size:0.8rem;font-weight:700;color:var(--gold);
+  letter-spacing:2px;text-transform:uppercase;margin-bottom:12px;padding-bottom:8px;
+  border-bottom:1px solid var(--dark-border);display:flex;align-items:center;gap:8px;
+}
+
+/* ── TOGGLE SIDEBAR BTN ── */
+.toggle-sidebar {
+  background: transparent;
+  border: 1px solid var(--dark-border);
+  color: var(--gold-dark);
+  cursor: pointer;
+  padding: 4px 8px;
+  font-size: 0.75rem;
+  border-radius: 2px;
+  transition: all 0.2s;
+}
+.toggle-sidebar:hover { background: rgba(201,168,76,0.1); color: var(--gold); }
+
+/* scrollbar for sidebar */
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- HEADER -->
+  <div class="app-header">
+    <div style="display:flex;align-items:center;gap:10px;">
+      <button class="toggle-sidebar" onclick="toggleSidebar()" title="Toggle sticker panel">🏷</button>
+      <div class="app-title">⚡ Gabriel's Grimoire</div>
+    </div>
+    <div class="header-tabs">
+      <button class="htab active" onclick="showTab('weekly')">🗓 Weekly</button>
+      <button class="htab" onclick="showTab('monthly')">📅 Monthly</button>
+      <button class="htab" onclick="showTab('options')">📜 Schedule Options</button>
+    </div>
+  </div>
+
+  <div class="main-area">
+
+    <!-- STICKER SIDEBAR -->
+    <div class="sticker-sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <span>🏷 STICKER LIBRARY</span>
+        <span style="font-size:0.55rem;color:var(--gold-dark)">CLICK TO SELECT</span>
+      </div>
+      <div class="sidebar-scroll" id="sticker-list">
+        <!-- populated by JS -->
+      </div>
+      <!-- CUSTOM BUILDER -->
+      <div class="custom-builder">
+        <div class="custom-builder-title">✦ CREATE CUSTOM STICKER</div>
+        <div class="builder-row">
+          <label>Label</label>
+          <input type="text" class="builder-input" id="custom-label" placeholder="e.g. Doctor Appt" maxlength="20">
+        </div>
+        <div class="builder-row">
+          <label>Icon</label>
+          <div class="emoji-row" id="emoji-picker">
+            <!-- populated by JS -->
+          </div>
+        </div>
+        <div style="font-family:'Cinzel',serif;font-size:0.57rem;color:var(--gold-dark);margin-bottom:5px;">COLOR</div>
+        <div class="color-swatches" id="color-swatches">
+          <!-- populated by JS -->
+        </div>
+        <button class="add-sticker-btn" onclick="addCustomSticker()">+ ADD TO LIBRARY</button>
+      </div>
+    </div>
+
+    <!-- CONTENT -->
+    <div class="content-area" id="content">
+
+      <!-- ACTIVE STICKER BAR -->
+      <div class="active-sticker-bar hidden" id="active-bar">
+        <div class="active-label">SELECTED:</div>
+        <div class="active-sticker-preview" id="active-preview"></div>
+        <div style="font-family:'Cinzel',serif;font-size:0.6rem;color:rgba(201,168,76,0.5);">Click any time slot to place → Right-click placed sticker to remove</div>
+        <button class="clear-btn" onclick="clearSelected()">✕ DESELECT</button>
+      </div>
+
+      <!-- WEEKLY PANEL -->
+      <div class="panel active" id="panel-weekly">
+        <div class="week-controls">
+          <button class="ctrl-btn" onclick="changeWeek(-1)">← Prev</button>
+          <div class="week-label" id="week-label">Week of April 7, 2026</div>
+          <button class="wedmode-toggle" id="wed-toggle" onclick="toggleWedMode()" title="Toggle Wednesday school/no-school mode">📅 Wed: School Day</button>
+          <button class="ctrl-btn" onclick="changeWeek(1)">Next →</button>
+        </div>
+        <div class="grid-wrap">
+          <div class="week-grid" id="week-grid"></div>
+        </div>
+      </div>
+
+      <!-- MONTHLY PANEL -->
+      <div class="panel" id="panel-monthly">
+        <div class="month-controls">
+          <button class="ctrl-btn" onclick="changeMonth(-1)">← Prev</button>
+          <div class="month-label" id="month-label">April 2026</div>
+          <button class="ctrl-btn" onclick="changeMonth(1)">Next →</button>
+        </div>
+        <div id="month-root"></div>
+      </div>
+
+      <!-- SCHEDULE OPTIONS PANEL -->
+      <div class="panel" id="panel-options">
+        <div class="section-title">📜 Your 3 Schedule Paths</div>
+        <p style="font-family:'IM Fell English',serif;font-style:italic;color:var(--parchment-mid);font-size:0.82rem;margin-bottom:16px;line-height:1.6;">
+          Based on your actual hours: Work 7–9:30 AM, back at 2 PM (Mon/Tue/Thu/Fri) or 1 PM (Wed with school) or 2 PM (Wed without school). Uber windows: 9:30 AM–1 PM (or 9:30–2 PM on Wed no-school) and 6–7:30 PM. Click "Apply to Grid" to pre-fill the current week.
+        </p>
+        <div class="options-grid" id="options-grid"></div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════
+//  STATE
+// ═══════════════════════════════════════
+let weekOffset = 0;
+let monthIndex = 3; // April
+let monthYear = 2026;
+let wedSchool = true; // Wednesday school day = back at 1 PM
+let selectedSticker = null;
+// gridData[weekKey][dayIndex][slotIndex] = sticker object
+const gridData = {};
+// monthNotes[year][month][day] = array of sticker objs
+const monthNotes = {};
+
+const TODAY = new Date(2026, 3, 7); // April 7 2026
+
+const DAYS_SHORT = ['MON','TUE','WED','THU','FRI','SAT','SUN'];
+const MONTHS_LONG = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+
+// ═══════════════════════════════════════
+//  STICKER LIBRARY
+// ═══════════════════════════════════════
+const DEFAULT_STICKERS = [
+  // Core
+  { id:'work',    emoji:'💼', label:'Work',         bg:'#3d0000', fg:'#ff9999', border:'#cc3333' },
+  { id:'cs50',    emoji:'📚', label:'CS50 Study',   bg:'#001a3d', fg:'#99bbff', border:'#3366cc' },
+  { id:'uber',    emoji:'🚗', label:'Uber Drive',   bg:'#003d1a', fg:'#99ffbb', border:'#33cc66' },
+  { id:'gym',     emoji:'🏋️', label:'Gym',          bg:'#2a1a00', fg:'#ffcc66', border:'#cc8800' },
+  { id:'rest',    emoji:'🌙', label:'Rest',         bg:'#1a003d', fg:'#cc99ff', border:'#8833cc' },
+  { id:'free',    emoji:'☀️', label:'Free Time',    bg:'#1a1a00', fg:'#ffff99', border:'#aaaa00' },
+  // Life
+  { id:'dayoff',  emoji:'🎉', label:'Day Off',      bg:'#003a3a', fg:'#66ffff', border:'#00aaaa' },
+  { id:'holiday', emoji:'🎄', label:'Holiday',      bg:'#3a0020', fg:'#ff66bb', border:'#cc0066' },
+  { id:'bar',     emoji:'🍺', label:'Bar / Night Out', bg:'#1a0a00', fg:'#ffaa44', border:'#cc6600' },
+  { id:'dinner',  emoji:'🍽️', label:'Dinner / Food', bg:'#1a001a', fg:'#ff88ff', border:'#aa00aa' },
+  { id:'errand',  emoji:'🛒', label:'Errands',       bg:'#001a1a', fg:'#88ffff', border:'#009999' },
+  { id:'appt',    emoji:'🏥', label:'Appointment',  bg:'#002200', fg:'#88ff88', border:'#00aa00' },
+  { id:'family',  emoji:'👨‍👩‍👧', label:'Family Time', bg:'#1a0a1a', fg:'#ffaaff', border:'#aa55aa' },
+  { id:'travel',  emoji:'✈️', label:'Travel',        bg:'#00001a', fg:'#aaaaff', border:'#4444cc' },
+  { id:'shop',    emoji:'🛍️', label:'Shopping',     bg:'#1a001a', fg:'#ff77ff', border:'#bb00bb' },
+  { id:'clean',   emoji:'🧹', label:'Clean / Chores', bg:'#001010', fg:'#77ffee', border:'#00bbaa' },
+  { id:'call',    emoji:'📞', label:'Call / Meeting', bg:'#001a00', fg:'#77ff77', border:'#00bb00' },
+  { id:'evans',   emoji:'👕', label:'Evans Brand',  bg:'#1a0500', fg:'#ff8844', border:'#cc5500' },
+  { id:'self',    emoji:'✨', label:'Self Care',     bg:'#100a1a', fg:'#ddaaff', border:'#8855cc' },
+  { id:'sleep',   emoji:'😴', label:'Sleep',         bg:'#080808', fg:'#aaaaaa', border:'#555555' },
+];
+
+let stickerLibrary = [...DEFAULT_STICKERS];
+
+// ═══════════════════════════════════════
+//  EMOJI & COLOR OPTIONS FOR BUILDER
+// ═══════════════════════════════════════
+const EMOJIS = ['⭐','🔥','💡','🎯','🏆','🎮','🎵','📝','💪','🧠','🌿','🌊','🚀','💎','🎨','🛠️','🍕','☕','🏃','🧘','💰','🔑','📊','🎤','🎬','🎁','❤️','⚡','🌈','🦋'];
+const COLORS = [
+  { bg:'#3d0000', fg:'#ff9999', border:'#cc3333' },
+  { bg:'#001a3d', fg:'#99bbff', border:'#3366cc' },
+  { bg:'#003d1a', fg:'#99ffbb', border:'#33cc66' },
+  { bg:'#2a1a00', fg:'#ffcc66', border:'#cc8800' },
+  { bg:'#1a003d', fg:'#cc99ff', border:'#8833cc' },
+  { bg:'#003a3a', fg:'#66ffff', border:'#00aaaa' },
+  { bg:'#3a0020', fg:'#ff66bb', border:'#cc0066' },
+  { bg:'#1a0a00', fg:'#ffaa44', border:'#cc6600' },
+  { bg:'#002200', fg:'#88ff88', border:'#00aa00' },
+  { bg:'#1a1a00', fg:'#ffff88', border:'#aaaa00' },
+  { bg:'#00001a', fg:'#aaaaff', border:'#4444cc' },
+  { bg:'#080808', fg:'#cccccc', border:'#888888' },
+];
+
+let pickedEmoji = '⭐';
+let pickedColor = COLORS[0];
+
+// ═══════════════════════════════════════
+//  SCHEDULE OPTIONS DATA (corrected hours)
+// ═══════════════════════════════════════
+const SCHEDULE_OPTIONS = [
+  {
+    num: 1,
+    name: 'THE EARLY BIRD',
+    tag: 'Gym first — conquer the day before work',
+    weekday: [
+      { s:[6,0],  e:[7,30],  id:'gym',  label:'🏋️ Gym' },
+      { s:[7,0],  e:[9,30],  id:'work', label:'💼 Work' },
+      { s:[9,30], e:[11,0],  id:'uber', label:'🚗 Uber' },
+      { s:[11,0], e:[14,0],  id:'cs50', label:'📚 CS50' },
+      { s:[14,0], e:[17,30], id:'work', label:'💼 Work' },
+      { s:[18,0], e:[19,30], id:'uber', label:'🚗 Uber (opt)' },
+      { s:[19,30],e:[22,0],  id:'rest', label:'🌙 Rest' },
+    ],
+    wed_school: [
+      { s:[6,0],  e:[7,30],  id:'gym',  label:'🏋️ Gym' },
+      { s:[7,0],  e:[9,30],  id:'work', label:'💼 Work' },
+      { s:[9,30], e:[10,30], id:'uber', label:'🚗 Uber' },
+      { s:[10,30],e:[13,0],  id:'cs50', label:'📚 CS50' },
+      { s:[13,0], e:[17,30], id:'work', label:'💼 Work' },
+      { s:[18,0], e:[19,30], id:'uber', label:'🚗 Uber (opt)' },
+      { s:[19,30],e:[22,0],  id:'rest', label:'🌙 Rest' },
+    ],
+    wed_noschool: [
+      { s:[6,0],  e:[7,30],  id:'gym',  label:'🏋️ Gym' },
+      { s:[7,0],  e:[9,30],  id:'work', label:'💼 Work' },
+      { s:[9,30], e:[11,30], id:'uber', label:'🚗 Uber' },
+      { s:[11,30],e:[14,0],  id:'cs50', label:'📚 CS50' },
+      { s:[14,0], e:[17,30], id:'work', label:'💼 Work' },
+      { s:[18,0], e:[19,30], id:'uber', label:'🚗 Uber (opt)' },
+      { s:[19,30],e:[22,0],  id:'rest', label:'🌙 Rest' },
+    ],
+    weekend: [
+      { s:[8,0],  e:[9,30],  id:'gym',  label:'🏋️ Gym' },
+      { s:[10,0], e:[12,30], id:'cs50', label:'📚 CS50' },
+      { s:[13,0], e:[22,0],  id:'rest', label:'🌙 Free / Rest' },
+    ],
+    note: 'Gym done before work = energy for the whole day. CS50 in the peak mental window. Real free evenings. Best if you like mornings.'
+  },
+  {
+    num: 2,
+    name: 'MIND FIRST',
+    tag: 'CS50 right after morning work — gym after afternoon work',
+    weekday: [
+      { s:[7,0],  e:[9,30],  id:'work', label:'💼 Work' },
+      { s:[9,30], e:[11,30], id:'cs50', label:'📚 CS50' },
+      { s:[11,30],e:[14,0],  id:'uber', label:'🚗 Uber' },
+      { s:[14,0], e:[17,30], id:'work', label:'💼 Work' },
+      { s:[17,30],e:[19,0],  id:'gym',  label:'🏋️ Gym' },
+      { s:[19,30],e:[22,30], id:'rest', label:'🌙 Rest' },
+    ],
+    wed_school: [
+      { s:[7,0],  e:[9,30],  id:'work', label:'💼 Work' },
+      { s:[9,30], e:[11,0],  id:'cs50', label:'📚 CS50' },
+      { s:[11,0], e:[13,0],  id:'uber', label:'🚗 Uber' },
+      { s:[13,0], e:[17,30], id:'work', label:'💼 Work' },
+      { s:[17,30],e:[19,0],  id:'gym',  label:'🏋️ Gym' },
+      { s:[19,30],e:[22,30], id:'rest', label:'🌙 Rest' },
+    ],
+    wed_noschool: [
+      { s:[7,0],  e:[9,30],  id:'work', label:'💼 Work' },
+      { s:[9,30], e:[11,30], id:'cs50', label:'📚 CS50' },
+      { s:[11,30],e:[14,0],  id:'uber', label:'🚗 Uber' },
+      { s:[14,0], e:[17,30], id:'work', label:'💼 Work' },
+      { s:[17,30],e:[19,0],  id:'gym',  label:'🏋️ Gym' },
+      { s:[19,30],e:[22,30], id:'rest', label:'🌙 Rest' },
+    ],
+    weekend: [
+      { s:[8,0],  e:[9,30],  id:'gym',  label:'🏋️ Gym' },
+      { s:[10,0], e:[13,0],  id:'cs50', label:'📚 CS50 (deep)' },
+      { s:[13,0], e:[22,0],  id:'rest', label:'🌙 Free / Rest' },
+    ],
+    note: 'Brain is sharpest right after morning work ends. Uber fills the gap before afternoon work. Gym is your stress release after the full workday. Real evenings free.'
+  },
+  {
+    num: 3,
+    name: 'BALANCED PATH',
+    tag: 'Split CS50 morning + evening — max flexibility',
+    weekday: [
+      { s:[7,0],  e:[9,30],  id:'work', label:'💼 Work' },
+      { s:[9,30], e:[10,30], id:'cs50', label:'📚 CS50 (learn)' },
+      { s:[10,30],e:[14,0],  id:'uber', label:'🚗 Uber' },
+      { s:[14,0], e:[17,30], id:'work', label:'💼 Work' },
+      { s:[17,30],e:[19,0],  id:'gym',  label:'🏋️ Gym' },
+      { s:[19,0], e:[20,0],  id:'cs50', label:'📚 CS50 (review)' },
+      { s:[20,0], e:[22,30], id:'rest', label:'🌙 Rest' },
+    ],
+    wed_school: [
+      { s:[7,0],  e:[9,30],  id:'work', label:'💼 Work' },
+      { s:[9,30], e:[10,30], id:'cs50', label:'📚 CS50 (learn)' },
+      { s:[10,30],e:[13,0],  id:'uber', label:'🚗 Uber' },
+      { s:[13,0], e:[17,30], id:'work', label:'💼 Work' },
+      { s:[17,30],e:[19,0],  id:'gym',  label:'🏋️ Gym' },
+      { s:[19,0], e:[20,0],  id:'cs50', label:'📚 CS50 (review)' },
+      { s:[20,0], e:[22,30], id:'rest', label:'🌙 Rest' },
+    ],
+    wed_noschool: [
+      { s:[7,0],  e:[9,30],  id:'work', label:'💼 Work' },
+      { s:[9,30], e:[10,30], id:'cs50', label:'📚 CS50 (learn)' },
+      { s:[10,30],e:[14,0],  id:'uber', label:'🚗 Uber' },
+      { s:[14,0], e:[17,30], id:'work', label:'💼 Work' },
+      { s:[17,30],e:[19,0],  id:'gym',  label:'🏋️ Gym' },
+      { s:[19,0], e:[20,0],  id:'cs50', label:'📚 CS50 (review)' },
+      { s:[20,0], e:[22,30], id:'rest', label:'🌙 Rest' },
+    ],
+    weekend: [
+      { s:[8,0],  e:[9,30],  id:'gym',  label:'🏋️ Gym' },
+      { s:[10,0], e:[13,0],  id:'cs50', label:'📚 CS50 (deep dive)' },
+      { s:[13,0], e:[22,0],  id:'rest', label:'🌙 Free / Rest' },
+    ],
+    note: 'CS50 split: learn new material in the morning, quiz & review in the evening. Longest Uber window possible. Most flexible — change one block without breaking everything.'
+  }
+];
+
+// ═══════════════════════════════════════
+//  TIME UTILS
+// ═══════════════════════════════════════
+// Slots: 6 AM (slot 0) to 11:30 PM (slot 35) = 36 slots
+const SLOT_COUNT = 36;
+const SLOT_START_HOUR = 6;
+
+function slotToHM(s) {
+  const h = SLOT_START_HOUR + Math.floor(s / 2);
+  const m = (s % 2) * 30;
+  return [h, m];
+}
+function hmToSlot(h, m) {
+  return (h - SLOT_START_HOUR) * 2 + (m >= 30 ? 1 : 0);
+}
+function fmtTime(h, m) {
+  const ap = h < 12 ? 'AM' : 'PM';
+  const h12 = h === 0 ? 12 : h > 12 ? h - 12 : h;
+  return `${h12}:${m === 0 ? '00' : '30'} ${ap}`;
+}
+function fmtSlot(s) {
+  const [h, m] = slotToHM(s);
+  return fmtTime(h, m);
+}
+
+// ═══════════════════════════════════════
+//  WEEK KEY
+// ═══════════════════════════════════════
+function getWeekStart(offset) {
+  const today = new Date(TODAY);
+  const dow = today.getDay();
+  const monday = new Date(today);
+  monday.setDate(today.getDate() - (dow === 0 ? 6 : dow - 1) + offset * 7);
+  return monday;
+}
+function weekKey(offset) {
+  const d = getWeekStart(offset);
+  return `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
+}
+function getGridData() {
+  const k = weekKey(weekOffset);
+  if (!gridData[k]) gridData[k] = {};
+  return gridData[k];
+}
+function setSlot(dayIdx, slotIdx, sticker) {
+  const d = getGridData();
+  if (!d[dayIdx]) d[dayIdx] = {};
+  d[dayIdx][slotIdx] = sticker;
+}
+function clearSlot(dayIdx, slotIdx) {
+  const d = getGridData();
+  if (d[dayIdx]) delete d[dayIdx][slotIdx];
+}
+function getSlot(dayIdx, slotIdx) {
+  const d = getGridData();
+  return d[dayIdx] && d[dayIdx][slotIdx];
+}
+
+// ═══════════════════════════════════════
+//  STICKER SIDEBAR
+// ═══════════════════════════════════════
+function renderSidebar() {
+  const list = document.getElementById('sticker-list');
+  
+  const groups = [
+    { label: '— CORE —', ids: ['work','cs50','uber','gym','rest','free'] },
+    { label: '— LIFE —', ids: ['dayoff','holiday','bar','dinner','errand','appt','family','travel','shop','clean','call','evans','self','sleep'] },
+  ];
+
+  // find custom stickers (not in defaults)
+  const defaultIds = DEFAULT_STICKERS.map(s => s.id);
+  const customStickers = stickerLibrary.filter(s => !defaultIds.includes(s.id));
+
+  let html = '';
+  groups.forEach(g => {
+    html += `<div class="sticker-group-label">${g.label}</div>`;
+    g.ids.forEach(id => {
+      const s = stickerLibrary.find(x => x.id === id);
+      if (!s) return;
+      const isSel = selectedSticker && selectedSticker.id === s.id;
+      html += `<div class="sticker-item${isSel ? ' selected' : ''}" 
+        style="background:${s.bg};color:${s.fg};border-color:${s.border};"
+        onclick="selectSticker('${s.id}')" title="Click to select">
+        <span>${s.emoji}</span>
+        <span>${s.label}</span>
+      </div>`;
+    });
+  });
+
+  if (customStickers.length > 0) {
+    html += `<div class="sticker-group-label">— CUSTOM —</div>`;
+    customStickers.forEach(s => {
+      const isSel = selectedSticker && selectedSticker.id === s.id;
+      html += `<div class="sticker-item${isSel ? ' selected' : ''}" 
+        style="background:${s.bg};color:${s.fg};border-color:${s.border};"
+        onclick="selectSticker('${s.id}')" title="Click to select">
+        <span>${s.emoji}</span>
+        <span>${s.label}</span>
+        <span style="margin-left:auto;font-size:0.55rem;opacity:0.5;cursor:pointer;" onclick="event.stopPropagation();deleteCustomSticker('${s.id}')">✕</span>
+      </div>`;
+    });
+  }
+
+  list.innerHTML = html;
+
+  // Build emoji picker
+  document.getElementById('emoji-picker').innerHTML = EMOJIS.map(e =>
+    `<button class="emoji-btn${pickedEmoji === e ? ' picked' : ''}" onclick="pickEmoji('${e}')">${e}</button>`
+  ).join('');
+
+  // Build color swatches
+  document.getElementById('color-swatches').innerHTML = COLORS.map((c, i) =>
+    `<div class="swatch${pickedColor === c ? ' picked' : ''}" style="background:${c.border};" onclick="pickColor(${i})" title="${c.fg}"></div>`
+  ).join('');
+}
+
+function selectSticker(id) {
+  const s = stickerLibrary.find(x => x.id === id);
+  if (!s) return;
+  selectedSticker = selectedSticker && selectedSticker.id === id ? null : s;
+  updateActiveBar();
+  renderSidebar();
+}
+
+function clearSelected() {
+  selectedSticker = null;
+  updateActiveBar();
+  renderSidebar();
+}
+
+function updateActiveBar() {
+  const bar = document.getElementById('active-bar');
+  const preview = document.getElementById('active-preview');
+  if (selectedSticker) {
+    bar.classList.remove('hidden');
+    preview.style.background = selectedSticker.bg;
+    preview.style.color = selectedSticker.fg;
+    preview.style.borderLeft = `3px solid ${selectedSticker.border}`;
+    preview.textContent = `${selectedSticker.emoji} ${selectedSticker.label}`;
+  } else {
+    bar.classList.add('hidden');
+  }
+}
+
+function pickEmoji(e) { pickedEmoji = e; renderSidebar(); }
+function pickColor(i) { pickedColor = COLORS[i]; renderSidebar(); }
+
+function addCustomSticker() {
+  const label = document.getElementById('custom-label').value.trim();
+  if (!label) { alert('Please enter a label for your sticker.'); return; }
+  const id = 'custom_' + Date.now();
+  stickerLibrary.push({
+    id, emoji: pickedEmoji, label,
+    bg: pickedColor.bg, fg: pickedColor.fg, border: pickedColor.border
+  });
+  document.getElementById('custom-label').value = '';
+  renderSidebar();
+}
+
+function deleteCustomSticker(id) {
+  stickerLibrary = stickerLibrary.filter(s => s.id !== id);
+  if (selectedSticker && selectedSticker.id === id) { selectedSticker = null; updateActiveBar(); }
+  renderSidebar();
+}
+
+function toggleSidebar() {
+  document.getElementById('sidebar').classList.toggle('collapsed');
+}
+
+// ═══════════════════════════════════════
+//  WEEKLY GRID
+// ═══════════════════════════════════════
+function buildScheduleMap(blocks) {
+  const map = {};
+  blocks.forEach(b => {
+    const s0 = hmToSlot(b.s[0], b.s[1]);
+    const s1 = hmToSlot(b.e[0], b.e[1]);
+    const len = s1 - s0;
+    for (let s = s0; s < s1 && s < SLOT_COUNT; s++) {
+      const pos = len === 1 ? 'single' : s === s0 ? 'top' : s === s1 - 1 ? 'bottom' : 'middle';
+      map[s] = { id: b.id, label: b.label, pos, showLabel: s === s0, span: len };
+    }
+  });
+  return map;
+}
+
+function renderWeekGrid() {
+  const monday = getWeekStart(weekOffset);
+  
+  // Update label
+  document.getElementById('week-label').textContent =
+    `Week of ${MONTHS_LONG[monday.getMonth()]} ${monday.getDate()}, ${monday.getFullYear()}`;
+
+  // Wed toggle display
+  const wedBtn = document.getElementById('wed-toggle');
+  wedBtn.className = 'wedmode-toggle' + (wedSchool ? ' school' : '');
+  wedBtn.textContent = wedSchool ? '📅 Wed: School Day (→1 PM)' : '📅 Wed: No School (→2 PM)';
+
+  const dates = [];
+  for (let i = 0; i < 7; i++) {
+    const d = new Date(monday);
+    d.setDate(monday.getDate() + i);
+    dates.push(d);
+  }
+
+  const gd = getGridData();
+  let html = '';
+
+  // Corner
+  html += `<div class="g-corner">🕐</div>`;
+
+  // Day headers
+  dates.forEach((d, i) => {
+    const isToday = d.toDateString() === TODAY.toDateString();
+    html += `<div class="g-day-header${isToday ? ' today-col' : ''}">
+      <span class="g-day-name">${DAYS_SHORT[i]}</span>
+      <span class="g-day-date">${d.getMonth()+1}/${d.getDate()}</span>
+    </div>`;
+  });
+
+  // Time rows
+  for (let si = 0; si < SLOT_COUNT; si++) {
+    const [h, m] = slotToHM(si);
+    const isHour = m === 0;
+    const label = isHour ? fmtTime(h, m) : ':30';
+    html += `<div class="g-time${isHour ? ' hour-mark' : ''}">${label}</div>`;
+
+    for (let di = 0; di < 7; di++) {
+      const placed = gd[di] && gd[di][si];
+      let fillHtml = '';
+      if (placed) {
+        const s = stickerLibrary.find(x => x.id === placed.id) || placed;
+        fillHtml = `<div class="slot-fill ${placed.pos}" style="background:${s.bg};color:${s.fg};border-left-color:${s.border};">
+          ${placed.showLabel ? `${s.emoji} ${placed.label}` : ''}
+        </div>`;
+      }
+      html += `<div class="g-slot${isHour ? ' hour-mark' : ''}${placed ? ' has-sticker' : ''}" 
+        data-day="${di}" data-slot="${si}"
+        onclick="handleSlotClick(${di},${si})"
+        oncontextmenu="handleSlotRightClick(event,${di},${si})">
+        ${fillHtml}
+      </div>`;
+    }
+  }
+
+  document.getElementById('week-grid').innerHTML = html;
+}
+
+function handleSlotClick(di, si) {
+  if (!selectedSticker) return;
+  const existing = getSlot(di, si);
+  if (existing) { clearSlot(di, si); }
+  
+  // Place the sticker — also fill span based on a 1-slot placement
+  // For now place single slot; user can click multiple to extend
+  setSlot(di, si, { id: selectedSticker.id, label: selectedSticker.label, pos: 'single', showLabel: true });
+  renderWeekGrid();
+  mergeAdjacentSlots(di);
+}
+
+function handleSlotRightClick(e, di, si) {
+  e.preventDefault();
+  clearSlot(di, si);
+  renderWeekGrid();
+  mergeAdjacentSlots(di);
+}
+
+// Merge adjacent same-sticker slots into top/middle/bottom visually
+function mergeAdjacentSlots(di) {
+  const d = getGridData();
+  if (!d[di]) return;
+  const slots = Object.keys(d[di]).map(Number).sort((a,b) => a-b);
+  
+  for (let i = 0; i < slots.length; i++) {
+    const s = slots[i];
+    const cur = d[di][s];
+    const prev = i > 0 && d[di][slots[i-1]] && slots[i-1] === s-1 && d[di][slots[i-1]].id === cur.id;
+    const next = i < slots.length-1 && d[di][slots[i+1]] && slots[i+1] === s+1 && d[di][slots[i+1]].id === cur.id;
+    
+    cur.showLabel = !prev; // show label only on first of group
+    if (!prev && !next) cur.pos = 'single';
+    else if (!prev && next) cur.pos = 'top';
+    else if (prev && next) cur.pos = 'middle';
+    else cur.pos = 'bottom';
+  }
+  renderWeekGrid();
+}
+
+function changeWeek(dir) { weekOffset += dir; renderWeekGrid(); }
+function toggleWedMode() { wedSchool = !wedSchool; renderWeekGrid(); }
+
+// Apply schedule option to current week
+function applyOption(optIdx) {
+  const opt = SCHEDULE_OPTIONS[optIdx];
+  const gd = getGridData();
+  
+  // Clear all
+  for (let di = 0; di < 7; di++) delete gd[di];
+
+  const dates = [];
+  const monday = getWeekStart(weekOffset);
+  for (let i = 0; i < 7; i++) {
+    const d = new Date(monday);
+    d.setDate(monday.getDate() + i);
+    dates.push(d);
+  }
+
+  dates.forEach((d, di) => {
+    const dow = d.getDay(); // 0=Sun
+    let blocks;
+    if (di >= 5) blocks = opt.weekend;
+    else if (di === 2) blocks = wedSchool ? opt.wed_school : opt.wed_noschool; // Wed
+    else blocks = opt.weekday;
+
+    const map = buildScheduleMap(blocks);
+    gd[di] = {};
+    Object.keys(map).forEach(si => {
+      gd[di][parseInt(si)] = map[parseInt(si)];
+    });
+  });
+
+  renderWeekGrid();
+  showTab('weekly');
+}
+
+// ═══════════════════════════════════════
+//  MONTHLY CALENDAR
+// ═══════════════════════════════════════
+function renderMonthly() {
+  document.getElementById('month-label').textContent = `${MONTHS_LONG[monthIndex]} ${monthYear}`;
+  
+  const firstDay = new Date(monthYear, monthIndex, 1);
+  const lastDay = new Date(monthYear, monthIndex + 1, 0);
+  const startOffset = firstDay.getDay() === 0 ? 6 : firstDay.getDay() - 1;
+
+  let html = `<div class="month-grid">`;
+  ['MON','TUE','WED','THU','FRI','SAT','SUN'].forEach(d =>
+    html += `<div class="m-day-head">${d}</div>`
+  );
+
+  for (let i = 0; i < startOffset; i++) html += `<div class="m-cell empty"></div>`;
+
+  for (let day = 1; day <= lastDay.getDate(); day++) {
+    const d = new Date(monthYear, monthIndex, day);
+    const isToday = d.toDateString() === TODAY.toDateString();
+    const dow = d.getDay();
+    const isWeekend = dow === 0 || dow === 6;
+    
+    // Get any month events saved
+    const mKey = `${monthYear}-${monthIndex}-${day}`;
+    const events = (monthNotes[mKey] || []);
+
+    html += `<div class="m-cell${isToday ? ' today-cell' : ''}${isWeekend ? ' weekend-cell' : ''}"
+      onclick="handleMonthCellClick(${day})" style="cursor:${selectedSticker ? 'cell' : 'default'}">
+      <div class="m-num">
+        ${isToday ? `<div class="today-pip">${day}</div>` : day}
+      </div>`;
+    
+    // Show recurring schedule markers
+    if (!isWeekend) {
+      html += `<div class="m-event" style="background:#3d0000;color:#ff9999;border-left-color:#cc3333;">💼 Work ×2</div>`;
+      html += `<div class="m-event" style="background:#001a3d;color:#99bbff;border-left-color:#3366cc;">📚 CS50</div>`;
+      html += `<div class="m-event" style="background:#003d1a;color:#99ffbb;border-left-color:#33cc66;">🚗 Uber</div>`;
+    }
+    html += `<div class="m-event" style="background:#2a1a00;color:#ffcc66;border-left-color:#cc8800;">🏋️ Gym</div>`;
+    
+    // Custom events for this day
+    events.forEach(ev => {
+      const s = stickerLibrary.find(x => x.id === ev.id);
+      if (!s) return;
+      html += `<div class="m-event" style="background:${s.bg};color:${s.fg};border-left-color:${s.border};"
+        onclick="event.stopPropagation();removeMonthEvent(${day},'${ev.uid}')"
+        title="Right-click or tap to remove">
+        ${s.emoji} ${s.label}
+      </div>`;
+    });
+
+    html += `<div class="m-note">+ notes</div>`;
+    html += `</div>`;
+  }
+
+  const total = startOffset + lastDay.getDate();
+  const rem = total % 7;
+  if (rem) for (let i = 0; i < 7 - rem; i++) html += `<div class="m-cell empty"></div>`;
+  html += `</div>`;
+
+  document.getElementById('month-root').innerHTML = html;
+}
+
+function handleMonthCellClick(day) {
+  if (!selectedSticker) return;
+  const mKey = `${monthYear}-${monthIndex}-${day}`;
+  if (!monthNotes[mKey]) monthNotes[mKey] = [];
+  monthNotes[mKey].push({ id: selectedSticker.id, uid: Date.now() + Math.random() });
+  renderMonthly();
+}
+
+function removeMonthEvent(day, uid) {
+  const mKey = `${monthYear}-${monthIndex}-${day}`;
+  if (monthNotes[mKey]) monthNotes[mKey] = monthNotes[mKey].filter(e => String(e.uid) !== String(uid));
+  renderMonthly();
+}
+
+function changeMonth(dir) {
+  monthIndex += dir;
+  if (monthIndex < 0) { monthIndex = 11; monthYear--; }
+  if (monthIndex > 11) { monthIndex = 0; monthYear++; }
+  renderMonthly();
+}
+
+// ═══════════════════════════════════════
+//  SCHEDULE OPTIONS PANEL
+// ═══════════════════════════════════════
+function renderOptions() {
+  const root = document.getElementById('options-grid');
+  
+  const badgeStyle = (id) => {
+    const s = stickerLibrary.find(x => x.id === id);
+    if (!s) return '';
+    return `background:${s.bg};color:${s.fg};border-left:3px solid ${s.border};`;
+  };
+
+  let html = '';
+  SCHEDULE_OPTIONS.forEach((opt, idx) => {
+    const blocks = opt.weekday;
+    html += `<div class="opt-card">
+      <div class="opt-head">
+        <div class="opt-num">${opt.num}</div>
+        <div>
+          <div class="opt-name">${opt.name}</div>
+          <div class="opt-tag">${opt.tag}</div>
+        </div>
+      </div>
+      <div class="opt-body">`;
+    
+    blocks.forEach(b => {
+      const s0 = fmtTime(b.s[0], b.s[1]);
+      const s1 = fmtTime(b.e[0], b.e[1]);
+      html += `<div class="opt-block">
+        <div class="opt-time">${s0} – ${s1}</div>
+        <div class="opt-badge" style="${badgeStyle(b.id)}">${b.label}</div>
+      </div>`;
+    });
+
+    html += `<div class="opt-note">✦ ${opt.note}</div>
+      <button class="apply-opt-btn" onclick="applyOption(${idx})">⚡ Apply to Weekly Grid</button>
+    </div></div>`;
+  });
+
+  root.innerHTML = html;
+}
+
+// ═══════════════════════════════════════
+//  TAB SWITCHING
+// ═══════════════════════════════════════
+function showTab(id) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.htab').forEach(b => b.classList.remove('active'));
+  document.getElementById('panel-' + id).classList.add('active');
+  document.querySelectorAll('.htab').forEach(b => {
+    if (b.textContent.toLowerCase().includes(id === 'options' ? 'schedule' : id === 'weekly' ? 'weekly' : 'monthly')) {
+      b.classList.add('active');
+    }
+  });
+  // Scroll content to top
+  document.getElementById('content').scrollTop = 0;
+}
+
+// Fix tab button clicks
+document.querySelectorAll('.htab').forEach(btn => {
+  btn.addEventListener('click', function() {
+    document.querySelectorAll('.htab').forEach(b => b.classList.remove('active'));
+    this.classList.add('active');
+  });
+});
+
+// ═══════════════════════════════════════
+//  INIT
+// ═══════════════════════════════════════
+renderSidebar();
+renderWeekGrid();
+renderMonthly();
+renderOptions();
+</script>
+</body>
+</html>
